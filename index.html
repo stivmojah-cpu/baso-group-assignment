@@ -1,0 +1,478 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BASO — Computer Applications Group Assignment</title>
+  <style>
+    :root {
+      --primary: #1a365d;
+      --accent: #2b6cb0;
+      --success: #2f855a;
+      --danger: #c53030;
+      --bg: #f7fafc;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #2d3748; display: flex; justify-content: center; padding: 20px; }
+    .container { width: 100%; max-width: 860px; background: var(--card); border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; }
+    header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; }
+    header h1 { margin: 0; color: var(--primary); font-size: 1.5rem; }
+    header p { margin: 5px 0 0; color: #4a5568; font-size: 0.95rem; }
+    .deadline-banner { background: #ebf8ff; border: 1px solid #bee3f8; color: #2c5282; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; text-align: center; margin-bottom: 20px; font-weight: 600; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .tab-btn { flex: 1; padding: 10px; border: 1px solid #cbd5e0; background: #edf2f7; color: #2d3748; font-weight: 600; border-radius: 6px; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 15px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 220px; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 0.95rem; }
+    input[readonly] { background: #edf2f7; font-weight: 600; color: var(--primary); }
+    textarea { min-height: 130px; resize: vertical; }
+    .scenario-box { background: #f0fff4; border-left: 4px solid var(--success); padding: 15px; border-radius: 6px; margin-bottom: 20px; font-size: 0.94rem; line-height: 1.5; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; background: #e2e8f0; margin-top: 6px; }
+    .verify-grid { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; }
+    .verify-box { flex: 1; min-width: 250px; border: 1px dashed #a0aec0; border-radius: 6px; background: #fafafa; text-align: center; padding: 10px; }
+    video.cam-preview { width: 100%; max-width: 260px; height: 150px; border-radius: 6px; border: 2px solid #cbd5e0; object-fit: cover; background: #000; }
+    canvas.sig-pad { width: 100%; max-width: 320px; height: 150px; border: 1px solid #cbd5e0; border-radius: 6px; touch-action: none; cursor: crosshair; background: #fff; }
+    .btn { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    .btn:hover { background: var(--accent); }
+    .btn:disabled { background: #a0aec0; cursor: not-allowed; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; background: #718096; color: #fff; border: none; border-radius: 4px; cursor: pointer; margin-top: 6px; }
+    .alert { padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 0.92rem; }
+    .alert-error { background: #fed7d7; color: var(--danger); border: 1px solid #feb2b2; }
+    .alert-success { background: #c6f6d5; color: #22543d; border: 1px solid #9ae6b4; }
+    .member-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .member-card h4 { margin: 0 0 5px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    .photo-badge { font-size: 0.75rem; background: #c6f6d5; color: #22543d; padding: 2px 8px; border-radius: 12px; }
+    .member-card p { margin: 0; font-size: 0.9rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>St. Augustine University of Tanzania (SAUT)</h1>
+    <p>Bachelor of Arts in Sociology (BASO) — Computer Applications Group Assignment</p>
+  </header>
+
+  <div class="deadline-banner">
+    Window: Tuesday, Dec 8, 2026 (8:00 AM) — Friday, Dec 18, 2026 (11:59 PM EAT) • 10 Groups (Max 8 Students/Group)
+  </div>
+
+  <div id="alertBox" class="alert hidden"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab1Btn" onclick="switchTab(1)">1. Submit Individual Contribution</button>
+    <button class="tab-btn" id="tab2Btn" onclick="switchTab(2)">2. Team Review & Final Submission</button>
+  </div>
+
+  <!-- TAB 1: INDIVIDUAL CONTRIBUTION -->
+  <div id="tab1">
+    <div class="row">
+      <div class="col form-group">
+        <label for="programCode">Program</label>
+        <input type="text" id="programCode" value="BASO" readonly>
+      </div>
+      <div class="col form-group">
+        <label for="groupNo">Select Group Number (1 – 10)</label>
+        <select id="groupNo" onchange="fetchGroupStatus()"></select>
+      </div>
+    </div>
+
+    <div class="scenario-box">
+      <strong>Group Assignment Case Scenario:</strong>
+      <p id="scenarioText" style="margin: 6px 0 0;">Loading scenario...</p>
+      <div id="groupStatusBadge" class="status-pill">Checking group status...</div>
+    </div>
+
+    <div class="row">
+      <div class="col form-group">
+        <label for="regNumber">Registration Number</label>
+        <input type="text" id="regNumber" placeholder="e.g., BASO/2025/12345">
+      </div>
+      <div class="col form-group">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="Enter your full official name">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="secretWord">Group Secret Word (First member creates it; teammates enter the same word)</label>
+      <input type="text" id="secretWord" placeholder="Minimum 4 characters (share with your group members)">
+    </div>
+
+    <div class="form-group">
+      <label for="contribution">Your Individual Contribution (Minimum 30 characters)</label>
+      <textarea id="contribution" placeholder="Write your part of the analysis/solution for your group..."></textarea>
+    </div>
+
+    <label>Identity Verification (Live Webcam Photo + Digital Signature Required)</label>
+    <div class="verify-grid">
+      <div class="verify-box">
+        <video id="indCam" class="cam-preview" autoplay playsinline muted></video>
+        <div id="indCamStatus" style="font-size: 0.8rem; color: #4a5568; margin-top: 6px;">Initializing camera...</div>
+      </div>
+      <div class="verify-box">
+        <canvas id="indSigPad" class="sig-pad" width="320" height="150"></canvas><br>
+        <button type="button" class="btn-sm" onclick="clearCanvas('indSigPad')">Clear Signature</button>
+      </div>
+    </div>
+
+    <button class="btn" id="submitIndBtn" onclick="submitIndividual()" disabled>Capture Photo & Submit My Contribution</button>
+  </div>
+
+  <!-- TAB 2: TEAM REVIEW & FINAL SUBMISSION -->
+  <div id="tab2" class="hidden">
+    <div class="row">
+      <div class="col form-group">
+        <label for="revGroupNo">Group Number (1 – 10)</label>
+        <select id="revGroupNo"></select>
+      </div>
+      <div class="col form-group">
+        <label for="revSecretWord">Group Secret Word</label>
+        <input type="text" id="revSecretWord" placeholder="Enter your group's secret word">
+      </div>
+    </div>
+
+    <button class="btn" style="background: var(--accent); margin-bottom: 20px;" onclick="loadTeamReview()">Load Group Contributions</button>
+
+    <div id="reviewArea" class="hidden">
+      <h3 style="color: var(--primary); margin-bottom: 10px;">Submitted Member Contributions (<span id="memberCountDisplay">0</span> / 8)</h3>
+      <div id="membersList"></div>
+
+      <div id="finalLockSection" style="margin-top: 25px; border-top: 2px solid #e2e8f0; padding-top: 20px;">
+        <h3 style="color: var(--primary);">Final Compiled Group Submission (Group Leader Only)</h3>
+        <div class="form-group">
+          <label for="leaderName">Group Leader Full Name & Reg Number</label>
+          <input type="text" id="leaderName" placeholder="e.g., Jane Doe (BASO/2025/12345)">
+        </div>
+
+        <div class="form-group">
+          <label for="finalDocument">Combined & Edited Final Group Solution</label>
+          <textarea id="finalDocument" style="min-height: 180px;" placeholder="Review and merge all members' contributions into one cohesive final answer..."></textarea>
+        </div>
+
+        <label>Group Leader Identity Verification (Live Photo + Signature Required)</label>
+        <div class="verify-grid">
+          <div class="verify-box">
+            <video id="leaderCam" class="cam-preview" autoplay playsinline muted></video>
+            <div style="font-size: 0.8rem; color: #2f855a; margin-top: 6px;">Leader Camera Active</div>
+          </div>
+          <div class="verify-box">
+            <canvas id="leaderSigPad" class="sig-pad" width="320" height="150"></canvas><br>
+            <button type="button" class="btn-sm" onclick="clearCanvas('leaderSigPad')">Clear Signature</button>
+          </div>
+        </div>
+
+        <button class="btn" id="submitFinalBtn" style="background: var(--success);" onclick="submitFinalGroup()">Capture Leader Photo & Lock Final Work</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="snapshotCanvas" width="360" height="270" class="hidden"></canvas>
+
+<script>
+  // === PASTE YOUR NEW BASO GROUP WEB APP URL BELOW ===
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyBbUMYWiYI0Wx-DfRC1YZKB4PHIo2AI8PASt39OZcfh8pjCvmNrd7gsZvWEOTFOV4m/exec";
+  const TOTAL_GROUPS = 10;
+  // ===================================================
+
+  let mediaStream = null;
+  const sigStates = { indSigPad: false, leaderSigPad: false };
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    populateGroupDropdowns();
+    initSignaturePad("indSigPad");
+    initSignaturePad("leaderSigPad");
+    fetchGroupStatus();
+    await initWebcam();
+  });
+
+  async function initWebcam() {
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      document.getElementById("indCam").srcObject = mediaStream;
+      document.getElementById("leaderCam").srcObject = mediaStream;
+      document.getElementById("indCamStatus").textContent = "Camera Ready (Photo will be captured on submit)";
+      document.getElementById("indCamStatus").style.color = "#2f855a";
+      document.getElementById("submitIndBtn").disabled = false;
+    } catch (err) {
+      document.getElementById("indCamStatus").textContent = "Camera access denied! Allow camera permissions and reload.";
+      document.getElementById("indCamStatus").style.color = "#c53030";
+      showAlert("Camera access is required so every group member's photo is captured upon submission.");
+    }
+  }
+
+  function capturePhoto(videoId) {
+    const video = document.getElementById(videoId);
+    const canvas = document.getElementById("snapshotCanvas");
+    if (video && video.readyState >= 2) {
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.7);
+    }
+    return "";
+  }
+
+  function populateGroupDropdowns() {
+    const g1 = document.getElementById("groupNo");
+    const g2 = document.getElementById("revGroupNo");
+    for (let i = 1; i <= TOTAL_GROUPS; i++) {
+      g1.add(new Option("Group " + i, i));
+      g2.add(new Option("Group " + i, i));
+    }
+  }
+
+  function switchTab(num) {
+    hideAlert();
+    document.getElementById("tab1").classList.toggle("hidden", num !== 1);
+    document.getElementById("tab2").classList.toggle("hidden", num !== 2);
+    document.getElementById("tab1Btn").classList.toggle("active", num === 1);
+    document.getElementById("tab2Btn").classList.toggle("active", num === 2);
+  }
+
+  function showAlert(msg, isSuccess = false) {
+    const box = document.getElementById("alertBox");
+    box.textContent = msg;
+    box.className = `alert ${isSuccess ? "alert-success" : "alert-error"}`;
+    box.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function hideAlert() {
+    document.getElementById("alertBox").classList.add("hidden");
+  }
+
+  function initSignaturePad(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext("2d");
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#1a365d";
+
+    let drawing = false;
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    };
+
+    const start = (e) => {
+      e.preventDefault();
+      drawing = true;
+      sigStates[canvasId] = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    };
+
+    const move = (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    };
+
+    const end = () => { drawing = false; };
+
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+
+    canvas.addEventListener("touchstart", start, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    canvas.addEventListener("touchend", end);
+  }
+
+  function clearCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sigStates[canvasId] = false;
+  }
+
+  async function fetchGroupStatus() {
+    const groupNo = document.getElementById("groupNo").value;
+    const badge = document.getElementById("groupStatusBadge");
+    badge.textContent = "Checking Group " + groupNo + "...";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getGroupStatus", programCode: "BASO", groupNo: groupNo })
+      });
+      const data = await res.json();
+      if (data.status === "OK") {
+        document.getElementById("scenarioText").textContent = data.scenario;
+        if (data.isFinalized) {
+          badge.textContent = `Group ${groupNo}: FINALIZED & LOCKED (${data.currentCount}/${data.maxCount} members)`;
+          badge.style.background = "#fed7d7";
+          badge.style.color = "#742a2a";
+        } else if (data.currentCount >= data.maxCount) {
+          badge.textContent = `Group ${groupNo}: FULL (${data.currentCount}/${data.maxCount} members)`;
+          badge.style.background = "#fed7d7";
+          badge.style.color = "#742a2a";
+        } else {
+          const secretNote = data.hasSecretWord ? "Secret Word Set" : "Open (First member sets Secret Word)";
+          badge.textContent = `Group ${groupNo}: ${data.currentCount} / ${data.maxCount} members joined • ${secretNote}`;
+          badge.style.background = "#c6f6d5";
+          badge.style.color = "#22543d";
+        }
+      }
+    } catch (err) {
+      badge.textContent = "Unable to fetch status (check SCRIPT_URL).";
+    }
+  }
+
+  async function submitIndividual() {
+    hideAlert();
+    const btn = document.getElementById("submitIndBtn");
+    const sigData = sigStates.indSigPad ? document.getElementById("indSigPad").toDataURL("image/png") : "";
+    const photoData = capturePhoto("indCam");
+
+    if (!photoData) {
+      showAlert("Unable to capture your webcam photo. Please ensure your camera is uncovered and enabled.");
+      return;
+    }
+
+    const payload = {
+      programCode: "BASO",
+      groupNo: document.getElementById("groupNo").value,
+      regNumber: document.getElementById("regNumber").value,
+      fullName: document.getElementById("fullName").value,
+      secretWord: document.getElementById("secretWord").value,
+      contribution: document.getElementById("contribution").value,
+      snapshotData: photoData,
+      signatureData: sigData
+    };
+
+    btn.disabled = true;
+    btn.textContent = "Uploading Photo & Contribution...";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "submitIndividual", payload: payload })
+      });
+      const data = await res.json();
+      if (data.status === "OK") {
+        showAlert(data.message, true);
+        document.getElementById("contribution").value = "";
+        clearCanvas("indSigPad");
+        fetchGroupStatus();
+      } else {
+        showAlert(data.message);
+      }
+    } catch (err) {
+      showAlert("Network error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Capture Photo & Submit My Contribution";
+    }
+  }
+
+  async function loadTeamReview() {
+    hideAlert();
+    const groupNo = document.getElementById("revGroupNo").value;
+    const secretWord = document.getElementById("revSecretWord").value;
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getTeamReview", programCode: "BASO", groupNo: groupNo, secretWord: secretWord })
+      });
+      const data = await res.json();
+
+      if (data.status !== "OK") {
+        showAlert(data.message);
+        document.getElementById("reviewArea").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("reviewArea").classList.remove("hidden");
+      document.getElementById("memberCountDisplay").textContent = data.members.length;
+
+      const list = document.getElementById("membersList");
+      list.innerHTML = "";
+      let combinedDraft = "";
+
+      data.members.forEach((m, idx) => {
+        const div = document.createElement("div");
+        div.className = "member-card";
+        const photoTag = m.hasPhoto ? `<span class="photo-badge">✓ Photo Verified</span>` : "";
+        div.innerHTML = `<h4><span>${idx + 1}. ${m.fullName} (${m.regNumber})</span>${photoTag}</h4><p>${m.contribution}</p>`;
+        list.appendChild(div);
+        combinedDraft += `[${m.fullName} - ${m.regNumber}]:\n${m.contribution}\n\n`;
+      });
+
+      document.getElementById("finalDocument").value = combinedDraft.trim();
+
+      if (data.isFinalized) {
+        document.getElementById("finalLockSection").classList.add("hidden");
+        showAlert("This group's final assignment has already been locked and submitted.", true);
+      } else {
+        document.getElementById("finalLockSection").classList.remove("hidden");
+      }
+    } catch (err) {
+      showAlert("Network error: " + err.message);
+    }
+  }
+
+  async function submitFinalGroup() {
+    hideAlert();
+    const btn = document.getElementById("submitFinalBtn");
+    const sigData = sigStates.leaderSigPad ? document.getElementById("leaderSigPad").toDataURL("image/png") : "";
+    const leaderPhoto = capturePhoto("leaderCam");
+
+    if (!leaderPhoto) {
+      showAlert("Unable to capture Group Leader webcam photo. Please ensure camera permission is active.");
+      return;
+    }
+
+    const payload = {
+      programCode: "BASO",
+      groupNo: document.getElementById("revGroupNo").value,
+      secretWord: document.getElementById("revSecretWord").value,
+      leaderName: document.getElementById("leaderName").value,
+      finalDocument: document.getElementById("finalDocument").value,
+      snapshotData: leaderPhoto,
+      signatureData: sigData
+    };
+
+    btn.disabled = true;
+    btn.textContent = "Verifying Leader Photo & Locking...";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "submitFinalGroup", payload: payload })
+      });
+      const data = await res.json();
+      if (data.status === "OK") {
+        showAlert(data.message, true);
+        document.getElementById("finalLockSection").classList.add("hidden");
+      } else {
+        showAlert(data.message);
+      }
+    } catch (err) {
+      showAlert("Network error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Capture Leader Photo & Lock Final Work";
+    }
+  }
+</script>
+
+</body>
+</html>
