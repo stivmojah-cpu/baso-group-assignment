@@ -34,7 +34,7 @@ html
     input[readonly] { background: #edf2f7; font-weight: 600; color: var(--primary); }
     textarea { min-height: 130px; resize: vertical; }
     .scenario-box { background: #f0fff4; border-left: 4px solid var(--success); padding: 15px; border-radius: 6px; margin-bottom: 20px; font-size: 0.94rem; line-height: 1.5; }
-    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; background: #e2e8f0; margin-top: 8px; }
+    .status-pill { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; background: #e2e8f0; margin-top: 8px; }
     .verify-grid { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; }
     .verify-box { flex: 1; min-width: 250px; border: 1px dashed #a0aec0; border-radius: 6px; background: #fafafa; text-align: center; padding: 10px; }
     video.cam-preview { width: 100%; max-width: 260px; height: 150px; border-radius: 6px; border: 2px solid #cbd5e0; object-fit: cover; background: #000; }
@@ -140,7 +140,7 @@ html
       </div>
     </div>
 
-    <button class="btn" style="background: var(--accent); margin-bottom: 20px;" onclick="loadTeamReview()">Load Group Contributions</button>
+    <button class="btn" id="loadReviewBtn" style="background: var(--accent); margin-bottom: 20px;" onclick="loadTeamReview()">Load Group Contributions</button>
 
     <div id="reviewArea" class="hidden">
       <div class="scenario-box" style="margin-bottom: 15px;">
@@ -201,6 +201,20 @@ html
     fetchGroupStatus();
     await initWebcam();
   });
+
+  async function postToBackend(payloadObj) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payloadObj)
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      throw new Error("Invalid response from Google Apps Script. Check that 'Who has access' is set to 'Anyone'.");
+    }
+  }
 
   async function initWebcam() {
     try {
@@ -314,16 +328,25 @@ html
   async function fetchGroupStatus() {
     const groupNo = document.getElementById("groupNo").value;
     const badge = document.getElementById("groupStatusBadge");
+    const scenarioEl = document.getElementById("scenarioText");
+
+    if (!SCRIPT_URL || SCRIPT_URL.includes("PASTE_YOUR")) {
+      scenarioEl.textContent = "Backend URL not configured yet.";
+      badge.textContent = "Action Required: Paste your deployed Google Apps Script Web App URL into SCRIPT_URL in index.html.";
+      badge.style.background = "#fed7d7";
+      badge.style.color = "#742a2a";
+      return;
+    }
+
+    scenarioEl.textContent = "Loading scenario for Group " + groupNo + "...";
     badge.textContent = "Checking Group " + groupNo + "...";
+    badge.style.background = "#e2e8f0";
+    badge.style.color = "#2d3748";
 
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "getGroupStatus", groupNo: groupNo })
-      });
-      const data = await res.json();
+      const data = await postToBackend({ action: "getGroupStatus", groupNo: groupNo });
       if (data.status === "OK") {
-        document.getElementById("scenarioText").textContent = data.scenario;
+        scenarioEl.textContent = data.scenario;
         if (data.isFinalized) {
           badge.textContent = `Group ${groupNo}: FINALIZED & LOCKED (${data.currentCount}/${data.maxCount} members)`;
           badge.style.background = "#fed7d7";
@@ -338,9 +361,17 @@ html
           badge.style.background = "#c6f6d5";
           badge.style.color = "#22543d";
         }
+      } else {
+        scenarioEl.textContent = "Could not load scenario.";
+        badge.textContent = "Server error: " + (data.message || "Unknown response");
+        badge.style.background = "#fed7d7";
+        badge.style.color = "#742a2a";
       }
     } catch (err) {
-      badge.textContent = "Unable to fetch status (check SCRIPT_URL).";
+      scenarioEl.textContent = "Could not connect to server.";
+      badge.textContent = err.message;
+      badge.style.background = "#fed7d7";
+      badge.style.color = "#742a2a";
     }
   }
 
@@ -369,11 +400,7 @@ html
     btn.textContent = "Uploading Photo & Contribution...";
 
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "submitIndividual", payload: payload })
-      });
-      const data = await res.json();
+      const data = await postToBackend({ action: "submitIndividual", payload: payload });
       if (data.status === "OK") {
         showAlert(data.message, true);
         document.getElementById("contribution").value = "";
@@ -392,15 +419,15 @@ html
 
   async function loadTeamReview() {
     hideAlert();
+    const btn = document.getElementById("loadReviewBtn");
     const groupNo = document.getElementById("revGroupNo").value;
     const secretWord = document.getElementById("revSecretWord").value;
 
+    btn.disabled = true;
+    btn.textContent = "Loading Contributions...";
+
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "getTeamReview", groupNo: groupNo, secretWord: secretWord })
-      });
-      const data = await res.json();
+      const data = await postToBackend({ action: "getTeamReview", groupNo: groupNo, secretWord: secretWord });
 
       if (data.status !== "OK") {
         showAlert(data.message);
@@ -445,6 +472,9 @@ html
       }
     } catch (err) {
       showAlert("Network error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Load Group Contributions";
     }
   }
 
@@ -472,11 +502,7 @@ html
     btn.textContent = "Verifying Leader Photo & Locking...";
 
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "submitFinalGroup", payload: payload })
-      });
-      const data = await res.json();
+      const data = await postToBackend({ action: "submitFinalGroup", payload: payload });
       if (data.status === "OK") {
         showAlert(data.message, true);
         document.getElementById("finalLockSection").classList.add("hidden");
